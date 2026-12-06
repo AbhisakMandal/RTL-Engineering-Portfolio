@@ -20,12 +20,20 @@ The design uses a memory block, read/write pointers, and FIFO control logic to m
 - Occupancy tracking
 - Overflow protection
 - Underflow protection
-- Pointer management and wraparound
+- Read/write pointer management and wraparound
+- Consecutive read operation support
+
+## Architecture
+
+The FIFO is divided into three RTL modules:
+
+1. **FIFO Memory:** Stores data, with synchronous writes and a combinational read port.
+2. **FIFO Control:** Manages read/write pointers, occupancy, and status flags.
+3. **Synchronous FIFO:** Integrates the memory and control logic and provides the registered read-data output.
 
 ## Project Structure
 
 03_Synchronous_FIFO/
-│
 ├── README.md
 ├── docs/
 │   └── architecture.md
@@ -34,15 +42,8 @@ The design uses a memory block, read/write pointers, and FIFO control logic to m
 │   ├── fifo_memory.sv
 │   └── sync_fifo.sv
 └── testbench/
-    └── tb_sync_fifo.sv
-
-## Architecture
-
-The FIFO is divided into three RTL modules:
-
-1. FIFO Memory: Stores the data.
-2. FIFO Control: Manages pointers, occupancy, and status.
-3. Synchronous FIFO: Integrates memory and control logic.
+    ├── tb_sync_fifo.sv
+    └── tb_fifo_back_to_back.sv
 
 ## Tools Used
 
@@ -50,7 +51,9 @@ The FIFO is divided into three RTL modules:
 - Icarus Verilog
 - GTKWave
 
-## Simulation
+## Simulation and Verification
+
+### 1. Main FIFO Testbench
 
 Compile:
 
@@ -60,13 +63,7 @@ Run:
 
 vvp fifo_test
 
-Open waveform:
-
-gtkwave sync_fifo.vcd
-
-## Verification Results
-
-The testbench verifies:
+The main testbench checks:
 
 - Reset state
 - FIFO full condition
@@ -75,15 +72,37 @@ The testbench verifies:
 - FIFO empty condition
 - Underflow protection
 
-All nine FIFO simulation checks passed in the local development environment.
+**Result: 9 checks passed.**
+
+### 2. Back-to-Back Read Testbench
+
+Compile:
+
+iverilog -g2012 -s tb_fifo_back_to_back -o fifo_back_to_back_test rtl\fifo_memory.sv rtl\fifo_control.sv rtl\sync_fifo.sv testbench\tb_fifo_back_to_back.sv
+
+Run:
+
+vvp fifo_back_to_back_test
+
+This additional test verifies consecutive FIFO reads on successive clock cycles and checks that the expected data is returned in order.
+
+**Result: Consecutive FIFO read test passed.**
+
+## Memory Implementation Note
+
+The FIFO memory uses synchronous writes and a combinational read port. This implementation supports the registered FIFO output and consecutive-read behavior verified by the testbenches.
+
+The combinational read style may affect inference of FPGA block RAM, depending on the target device and synthesis tool.
 
 ## Learning Outcomes
 
-- FIFO architecture
-- Memory modeling
+- FIFO architecture and operation
+- Memory modeling in SystemVerilog
 - Read and write pointer design
 - Pointer wraparound
 - Full and empty detection
+- Overflow and underflow handling
 - Occupancy management
-- Synchronous sequential logic
+- Sequential and combinational logic
 - Functional verification
+- Debugging consecutive-read timing behavior

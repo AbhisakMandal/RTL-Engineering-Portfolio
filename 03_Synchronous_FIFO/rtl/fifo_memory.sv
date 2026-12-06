@@ -14,11 +14,15 @@ module fifo_memory #(
 
     logic [DATA_WIDTH-1:0] memory [0:DEPTH-1];
 
+    // Synchronous write
     always_ff @(posedge clk) begin
         if (write_enable)
             memory[write_address] <= write_data;
+    end
 
-        read_data <= memory[read_address];
+    // Combinational read
+    always_comb begin
+        read_data = memory[read_address];
     end
 
 endmodule
