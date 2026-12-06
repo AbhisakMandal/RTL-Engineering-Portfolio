@@ -1,0 +1,6 @@
+*.vcd
+*_test
+*.exe
+*.out
+*.o
+*.log
